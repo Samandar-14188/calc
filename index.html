@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Detektivi: Tug'ilgan kun kalkulyatori</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b1329;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Orqa fon neon effektlari -->
+    <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[10%] right-[-10%] w-[40vw] h-[40vw] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full max-w-lg bg-slate-900/80 backdrop-blur-xl border border-slate-800 p-8 rounded-[32px] shadow-2xl relative z-10">
+        
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-xs font-bold uppercase tracking-widest mb-4">
+                🕰️ Excel 9-Dars Simulyatori
+            </div>
+            <h1 class="text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+                Sana Detektivi
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Excel maxfiy formulasini shu yerda sinab ko'ramiz!</p>
+        </header>
+
+        <div class="space-y-6">
+            <div>
+                <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Ismingizni kiriting:</label>
+                <input type="text" id="nameInput" placeholder="Sardor..." 
+                    class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500 p-3.5 rounded-2xl outline-none text-sm text-white transition-all">
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Yil</label>
+                    <input type="number" id="yearInput" placeholder="2012" value="2012"
+                        class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500 p-3 rounded-2xl outline-none text-sm text-center">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Oy (1-12)</label>
+                    <input type="number" id="monthInput" placeholder="10" value="10"
+                        class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500 p-3 rounded-2xl outline-none text-sm text-center">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Kun</label>
+                    <input type="number" id="dayInput" placeholder="15" value="15"
+                        class="w-full bg-slate-950/60 border border-slate-800 focus:border-emerald-500 p-3 rounded-2xl outline-none text-sm text-center">
+                </div>
+            </div>
+
+            <button onclick="calculateAge()" class="w-full bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-slate-950 font-extrabold py-4 rounded-2xl transition-all shadow-lg shadow-emerald-500/20">
+                🔍 Maxfiy Formulani Ishga Tushirish
+            </button>
+
+            <!-- Natija ekrani (Excel kabi) -->
+            <div id="resultBox" class="hidden bg-slate-950/80 border border-slate-800/80 p-6 rounded-2xl space-y-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Excel Formula Natijasi (`&` birlashmasi):</p>
+                    <p id="concatResult" class="text-sm text-emerald-400 font-semibold mt-1 italic"></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-center pt-2">
+                    <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">"y" (Yillar)</span>
+                        <p id="yearsVal" class="text-xl font-bold mt-1 text-white">0</p>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">"ym" (Oylar)</span>
+                        <p id="monthsVal" class="text-xl font-bold mt-1 text-white">0</p>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase">"md" (Kunlar)</span>
+                        <p id="daysVal" class="text-xl font-bold mt-1 text-white">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/30 p-3 rounded-xl text-center border border-slate-800">
+                    <span class="text-[10px] text-slate-500 font-bold uppercase">"d" (Jami yashagan kunlar)</span>
+                    <p id="totalDaysVal" class="text-2xl font-black mt-1 text-indigo-400">0 kun</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function calculateAge() {
+            const name = document.getElementById('nameInput').value.trim() || "Do'stim";
+            const year = parseInt(document.getElementById('yearInput').value);
+            const month = parseInt(document.getElementById('monthInput').value) - 1; // JS oylari 0 dan boshlanadi
+            const day = parseInt(document.getElementById('dayInput').value);
+
+            if (isNaN(year) || isNaN(month) || isNaN(day) || month < 0 || month > 11 || day < 1 || day > 31) {
+                alert("Iltimos, sanani to'g'ri kiriting!");
+                return;
+            }
+
+            const birthDate = new Date(year, month, day);
+            const today = new Date();
+
+            if (birthDate > today) {
+                alert("Tug'ilgan sana kelajakda bo'lishi mumkin emas!");
+                return;
+            }
+
+            // Farqni hisoblash (DATEDIF analogi)
+            let years = today.getFullYear() - birthDate.getFullYear();
+            let months = today.getMonth() - birthDate.getMonth();
+            let days = today.getDate() - birthDate.getDate();
+
+            if (days < 0) {
+                months--;
+                // Oxirgi oyning kunlar sonini olish
+                const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            // Jami yashagan kunlari ("d" kodi)
+            const diffTime = Math.abs(today - birthDate);
+            const totalDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            // Natijalarni yozish
+            document.getElementById('yearsVal').textContent = years;
+            document.getElementById('monthsVal').textContent = months;
+            document.getElementById('daysVal').textContent = days;
+            document.getElementById('totalDaysVal').textContent = totalDays.toLocaleString('uz-UZ') + " kun";
+
+            // Birlashtirish (Concatenation analogi)
+            const concatText = `"${name} jami ${years} yosh, ${months} oy va ${days} kun yashadi (Sizning jami yoshingiz kunda: ${totalDays.toLocaleString('uz-UZ')} kun)"`;
+            document.getElementById('concatResult').textContent = concatText;
+
+            // Natijani ko'rsatish
+            document.getElementById('resultBox').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
